@@ -31,11 +31,11 @@ class _AdminPageState extends State<AdminPage> {
   finally{if(mounted)setState(()=>busy=false);}
  }
  Future<void> edit([Map<String,dynamic>? existing]) async {
-  final model=TextEditingController(text=existing?['model']??'');
-  final storage=TextEditingController(text=existing?['storage']??'128GB');
-  final colour=TextEditingController(text=existing?['colour']??'Black');
-  final price=TextEditingController(text=existing?['price']?.toString()??'');
-  final battery=TextEditingController(text=existing?['battery_health']?.toString()??'');
+  final model=TextEditingController(text:existing?['model']??'');
+  final storage=TextEditingController(text:existing?['storage']??'128GB');
+  final colour=TextEditingController(text:existing?['colour']??'Black');
+  final price=TextEditingController(text:existing?['price']?.toString()??'');
+  final battery=TextEditingController(text:existing?['battery_health']?.toString()??'');
   String range=existing?['range']??'Popular', condition=existing?['condition']??'Pre-owned';
   bool inStock=existing?['in_stock']??true;
   String? imageUrl=existing?['image_url'];
