@@ -134,7 +134,7 @@ class _StorePageState extends State<StorePage> {
             return Card(clipBehavior: Clip.antiAlias, color: Colors.white, child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Expanded(child: Container(color: const Color(0xFFF0F0F0), child: p.imageUrl == null
                 ? const Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.smartphone, size: 80, color: Colors.black54), SizedBox(height: 8), Text('Photo coming soon', style: TextStyle(color: Colors.black54))])
-                : Image.network(p.imageUrl!, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const Center(child: Icon(Icons.broken_image_outlined, size: 60))))),
+                : Image.network(p.imageUrl!, fit: BoxFit.contain, webHtmlElementStrategy: WebHtmlElementStrategy.fallback, errorBuilder: (_, __, ___) => const Center(child: Icon(Icons.broken_image_outlined, size: 60))))),
               const SizedBox(height: 12),
               Text(p.name, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800), maxLines: 1, overflow: TextOverflow.ellipsis),
               Text('${p.storage} • ${p.color} • ${p.condition}', style: const TextStyle(color: Colors.black54), maxLines: 1, overflow: TextOverflow.ellipsis),
