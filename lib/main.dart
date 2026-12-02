@@ -1,7 +1,19 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'store_backend.dart';
+import 'admin_page.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-void main() => runApp(const IdealMobileApp());
+Future<void> main() async {
+ WidgetsFlutterBinding.ensureInitialized();
+ if(StoreBackend.configured) {
+  await Supabase.initialize(
+   url:const String.fromEnvironment('SUPABASE_URL'),
+   anonKey:const String.fromEnvironment('SUPABASE_ANON_KEY'),
+  );
+ }
+ runApp(const IdealMobileApp());
+}
 
 const whatsappNumber = '27XXXXXXXXX'; // Replace with actual business WhatsApp number.
 const catalog = <String, List<String>>{
@@ -29,6 +41,7 @@ class IdealMobileApp extends StatelessWidget {
     title: 'iDeal Mobile SA',
     debugShowCheckedModeBanner: false,
     theme: ThemeData(useMaterial3: true, colorScheme: ColorScheme.fromSeed(seedColor: Colors.grey, brightness: Brightness.light), scaffoldBackgroundColor: const Color(0xFFF5F5F5)),
+    onGenerateRoute: (settings) => MaterialPageRoute(builder: (_) => settings.name == '/admin' ? const AdminPage() : const StorePage()),
     home: const StorePage(),
   );
 }
@@ -45,6 +58,28 @@ class _StorePageState extends State<StorePage> {
   ];
   String query = '', range = 'All', condition = 'All';
   bool stockOnly = false;
+  bool loading = true;
+  @override void initState(){super.initState();loadInventory();}
+  Future<void> loadInventory() async {
+    if(StoreBackend.configured){
+      try {
+        final rows=await StoreBackend.products();
+        phones.clear();
+        for(final row in rows){
+          final p=Phone(row['model'] as String,row['range'] as String);
+          p.storage=row['storage'] as String;
+          p.color=row['colour'] as String;
+          p.condition=row['condition'] as String;
+          p.batteryHealth=row['battery_health']?.toString();
+          p.price=(row['price'] as num?)?.round();
+          p.inStock=row['in_stock'] as bool?;
+          p.imageUrl=row['image_url'] as String?;
+          phones.add(p);
+        }
+      }catch(e){debugPrint('Inventory load failed: $e');}
+    }
+    if(mounted)setState(()=>loading=false);
+  }
   List<Phone> get visible => phones.where((p) =>
     (range == 'All' || p.range == range) &&
     (condition == 'All' || p.condition == condition) &&
@@ -71,7 +106,7 @@ class _StorePageState extends State<StorePage> {
       appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white, title: const Text('iDeal Mobile SA', style: TextStyle(fontWeight: FontWeight.w800)), actions: [
         if (width > 600) const Padding(padding: EdgeInsets.only(right: 20), child: Center(child: Text('Trusted iPhone Deals. Quality You Can Trust.'))),
       ]),
-      body: CustomScrollView(slivers: [
+      body: RefreshIndicator(onRefresh:loadInventory,child: CustomScrollView(slivers: [
         SliverToBoxAdapter(child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 64),
           color: const Color(0xFF161616),
@@ -118,7 +153,7 @@ class _StorePageState extends State<StorePage> {
           SizedBox(height: 8),
           Text('South Africa 🇿🇦 • New & pre-owned iPhones', style: TextStyle(color: Colors.white70)),
         ])))),
-      ]),
+      ])),
     );
   }
 }
