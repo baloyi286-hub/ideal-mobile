@@ -1,0 +1,1 @@
+{"buildCommand":"bash scripts/vercel-build.sh","outputDirectory":"build/web","installCommand":"echo Flutter SDK installed at build time","rewrites":[{"source":"/(.*)","destination":"/index.html"}]}
