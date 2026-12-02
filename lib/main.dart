@@ -42,7 +42,7 @@ class IdealMobileApp extends StatelessWidget {
     debugShowCheckedModeBanner: false,
     theme: ThemeData(useMaterial3: true, colorScheme: ColorScheme.fromSeed(seedColor: Colors.grey, brightness: Brightness.light), scaffoldBackgroundColor: const Color(0xFFF5F5F5)),
     // Vercel serves index.html for every path; choose the page from the browser URL.
-    home: Uri.base.path.replaceAll(RegExp(r'/+
+    home: Uri.base.path == '/admin' ? const AdminPage() : const StorePage(),
   );
 }
 
