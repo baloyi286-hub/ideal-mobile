@@ -47,7 +47,7 @@ class _AdminPageState extends State<AdminPage> {
     TextField(controller:colour,decoration:const InputDecoration(labelText:'Colour')),
     TextField(controller:price,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'Price (R)')),
     DropdownButtonFormField<String>(initialValue:range,items:['Premium','Popular','Affordable'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>update(()=>range=v!)),
-    DropdownButtonFormField<String>(initialValue:condition,items:['Brand New','Pre-owned'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>update(()=>condition=v!)),
+    DropdownButtonFormField<String>(initialValue:condition,items:['To confirm','Brand New','Pre-owned'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>update(()=>condition=v!)),
     if(condition=='Pre-owned')TextField(controller:battery,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'Battery health (%)')),
     SwitchListTile(title:const Text('In Stock'),value:inStock,onChanged:(v)=>update(()=>inStock=v)),
     if(imageUrl!=null)Image.network(imageUrl!,height:110,errorBuilder:(_,__,___)=>const Text('Image unavailable')),
@@ -65,13 +65,13 @@ class _AdminPageState extends State<AdminPage> {
    actions:[
     TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Cancel')),
     FilledButton(onPressed:()async{
-      if(model.text.trim().isEmpty || double.tryParse(price.text)==null){ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(content:Text('Model and valid price are required')));return;}
+      if(model.text.trim().isEmpty || (price.text.trim().isNotEmpty && double.tryParse(price.text)==null)){ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(content:Text('Model is required; price must be a number if provided')));return;}
       try{
        await StoreBackend.save({
         if(existing!=null)'id':existing['id'],
         'model':model.text.trim(),'range':range,'storage':storage.text.trim(),'colour':colour.text.trim(),
         'condition':condition,'battery_health':condition=='Pre-owned'?int.tryParse(battery.text):null,
-        'price':double.parse(price.text),'in_stock':inStock,'image_url':imageUrl
+        'price':price.text.trim().isEmpty?null:double.parse(price.text),'in_stock':inStock,'image_url':imageUrl
        });
        if(ctx.mounted)Navigator.pop(ctx);
        await refresh();
