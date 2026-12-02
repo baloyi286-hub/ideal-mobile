@@ -138,10 +138,10 @@ class _StorePageState extends State<StorePage> {
               const SizedBox(height: 12),
               Text(p.name, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800), maxLines: 1, overflow: TextOverflow.ellipsis),
               Text('${p.storage} • ${p.color} • ${p.condition}', style: const TextStyle(color: Colors.black54), maxLines: 1, overflow: TextOverflow.ellipsis),
-              Text(p.condition == 'Pre-owned' ? 'Battery health: ${p.batteryHealth ?? 'Not provided'}' : 'Brand new', style: const TextStyle(fontSize: 12)),
+              Text(p.condition == 'Pre-owned' ? 'Battery health: ${p.batteryHealth ?? 'Not provided'}' : p.condition == 'Brand New' ? 'Brand new' : 'Details to confirm', style: const TextStyle(fontSize: 12)),
               const SizedBox(height: 8),
               Text(p.price == null ? 'Price on enquiry' : 'R ${p.price}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              Text(p.inStock == null ? 'Availability to confirm' : p.inStock! ? 'In Stock' : 'Sold Out', style: TextStyle(color: p.inStock == true ? Colors.green.shade700 : Colors.black54)),
+              Text(p.inStock == null ? 'Availability to confirm' : p.inStock! ? 'In Stock' : p.condition == 'To confirm' ? 'Availability to confirm' : 'Sold Out', style: TextStyle(color: p.inStock == true ? Colors.green.shade700 : Colors.black54)),
               const SizedBox(height: 8),
               FilledButton.icon(onPressed: () => enquire(p), style: FilledButton.styleFrom(backgroundColor: Colors.black), icon: const Icon(Icons.chat_outlined), label: const Text('WhatsApp enquiry')),
             ])));
